@@ -109,3 +109,15 @@ Put the following code in your config:
 
 The log target also appends `category` and `request_id` parameters to the log messages.
 `request_id` is useful if you want to have a *yii2-debug*-like  grouping.
+
+For ordinary array messages, the log target uses the Yii category as the message text. For objects without a string
+representation, it uses the object type. Array entries and public object properties are sent as structured fields under
+`extra.data`, where the Rollbar SDK can scrub configured field names. Structured data is limited to eight levels of
+nesting. Rollbar may group events that share the same category or object type in their message text.
+
+A `Throwable` passed directly or stored under the top-level `exception` key of an array is sent with its structured
+stack trace and exception chain. For the array form, the remaining entries go under `extra.data`. A non-throwable
+`exception` entry stays in that data. Other throwables inside structured data include only the class, message, code,
+file, and line. Keep secrets out of exception messages because they are sent as text.
+
+Strings are sent as message text, and `Stringable` objects are converted to text.
